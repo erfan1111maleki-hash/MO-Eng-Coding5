@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>MO Eng Coding</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; media-src 'self' file: data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<div id="splash"><img src="logo.png" alt=""></div>
+<div id="bg" aria-hidden="true"></div>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="app">
+<header>
+  <h1><img class="lg" src="logo.png" alt=""><span><span class="mo">MO</span> Eng <b>Coding</b></span></h1>
+  <div class="hb"><button class="ib" id="gbtn" title="Voice guide"><b id="gico">🔊</b></button><button class="ib" id="mbtn" title="Music">♪</button><button class="ib" id="mini" title="Mini">▣</button><button class="ib" id="theme" title="Theme">◐</button><button class="ib" id="gear" title="Settings">⚙</button></div>
+</header>
+<div class="tabs" id="tabs"><span id="ind"></span>
+  <button data-t="1" class="on" data-en="Calc">محاسبه</button><button data-t="2" data-en="Graph">نمودار</button><button data-t="3" data-en="Tools">ابزار</button><button data-t="4" data-en="Code">کدنویسی</button><button data-t="5" data-en="Settings">تنظیمات</button>
+</div>
+
+<div id="p1" class="panel">
+  <div class="card">
+    <div class="del"><button id="dclear" title="Clear">C</button><button id="dback" title="Backspace">⌫</button></div>
+    <input id="expr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0">
+    <div id="res">0</div><div id="sub"></div>
+    <div class="bar" id="mem"></div>
+    <div class="bar" id="vars"></div>
+    <div class="bar" id="consts"></div>
+  </div>
+  <div class="pads"><div class="grid" id="grid2"></div><div class="grid" id="grid"></div></div>
+  <div class="card histcard">
+    <div class="bar"><button class="chip" id="hclear" data-en="Delete all">حذف همه</button><button class="chip" id="htxt">TXT ⤓</button><button class="chip" id="hpdf">PDF ⤓</button></div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<div id="p2" class="panel hide"><div class="card">
+  <label>y₁ = f(x)</label><input class="f" id="f1" spellcheck="false">
+  <label>y₂ = f(x)</label><input class="f" id="f2" spellcheck="false">
+  <canvas id="cv"></canvas>
+  <div class="row"><button class="chip" id="zi">＋</button><button class="chip" id="zo">－</button><button class="chip" id="zr">⌂</button><button class="chip" id="gan" data-en="Analyze">تحلیل منحنی</button><button class="chip" id="gpng">PNG ⤓</button></div>
+  <pre id="gout" class="hide"></pre>
+  <label data-en="Value table: from / to / step">جدول مقادیر: از / تا / گام</label>
+  <div class="row"><input class="f" id="ta" type="number" value="-5"><input class="f" id="tb" type="number" value="5"><input class="f" id="ts" type="number" value="1"><button class="chip" id="tmk" data-en="Table">جدول</button></div>
+  <div id="tbl" class="scroll"></div>
+  <div class="help" data-en="Drag to pan, wheel to zoom, hover or tap a curve to read values. Graph angles are radians.">نمودار را بکشید تا جابه‌جا شود، با چرخ ماوس زوم کنید و برای دیدن مقدار، روی منحنی بروید یا ضربه بزنید. زاویه‌ها در نمودار رادیان‌اند.</div>
+</div></div>
+
+<div id="p3" class="panel hide">
+  <div class="bar" id="subtabs"></div>
+  <div class="card sub" id="s-conv">
+    <label data-en="Unit converter">تبدیل واحد</label><select id="cat"></select>
+    <div class="row"><input class="f" id="ua" type="number" value="1" step="any"><select id="uf"></select></div>
+    <div class="row"><button class="ib" id="sw">⇅</button></div>
+    <div class="row"><input class="f" id="ub" readonly><select id="ut"></select></div>
+    <label data-en="Number bases">تبدیل مبنا</label>
+    <div class="row"><input class="f" id="b10" placeholder="DEC"><input class="f" id="b16" placeholder="HEX"></div>
+    <div class="row"><input class="f" id="b2" placeholder="BIN"><input class="f" id="b8" placeholder="OCT"></div>
+  </div>
+  <div class="card sub hide" id="s-eq">
+    <label data-en="Polynomial degree">درجه‌ی معادله</label><select id="deg"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+    <div class="row" id="coef"></div><button class="run" id="psolve" data-en="Solve">حل</button><pre id="pout"></pre>
+    <label data-en="Linear system: number of unknowns">دستگاه خطی: تعداد مجهول</label><select id="nsys"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    <div id="sys" class="scroll"></div><button class="run" id="ssolve" data-en="Solve system">حل دستگاه</button><pre id="sout"></pre>
+  </div>
+  <div class="card sub hide" id="s-mat">
+    <label data-en="Matrix A (one row per line)">ماتریس A (هر ردیف در یک خط)</label><textarea class="sm" id="ma">1 2
+3 4</textarea>
+    <label data-en="Matrix B">ماتریس B</label><textarea class="sm" id="mb">5 6
+7 8</textarea>
+    <div class="bar" id="mops"></div><pre id="mout"></pre>
+  </div>
+  <div class="card sub hide" id="s-stat">
+    <label data-en="Data X">داده‌های X</label><textarea class="sm" id="sx">1 2 3 4 5</textarea>
+    <label data-en="Data Y (optional, for regression)">داده‌های Y (اختیاری، برای رگرسیون)</label><textarea class="sm" id="sy">2.1 3.9 6.2 7.8 10.1</textarea>
+    <div class="row"><button class="run" id="scalc" data-en="Calculate">محاسبه</button><button class="chip" id="splot" data-en="Plot regression">رسم خط رگرسیون</button></div><pre id="stout"></pre>
+  </div>
+  <div class="card sub hide" id="s-form"><select id="fsel"></select><div id="fin"></div><pre id="fout"></pre></div>
+  <div class="card sub hide" id="s-const"><input class="f" id="cq"><div id="clist" class="scroll"></div></div>
+</div>
+
+<div id="p4" class="panel hide"><div class="card">
+  <div class="row"><select id="scripts"></select><input class="f" id="sname"></div>
+  <div class="bar"><button class="chip" id="snew" data-en="New">جدید</button><button class="chip" id="sdel" data-en="Delete">حذف</button><button class="chip" id="sopen" data-en="Open file">باز کردن فایل</button><button class="chip" id="ssave" data-en="Save file">ذخیره‌ی فایل</button><input type="file" id="sfile" class="hide" accept=".js,.txt"></div>
+  <div class="editor"><pre id="ln" aria-hidden="true"></pre><div class="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" wrap="off"></textarea></div></div>
+  <div class="row"><button class="run" id="run" data-en="▶ Run">▶ اجرا</button><button class="chip" id="stop" data-en="■ Stop">■ توقف</button><button class="chip" id="clr" data-en="Clear output">پاک‌کردن خروجی</button><button class="chip" id="mode2">DEG</button></div>
+  <pre id="out"></pre>
+  <div class="bar" id="ex"></div>
+  <div class="help" data-en="print(...) writes output. plot('sin(x)', 'x^2') or plot(x => x*x) draws a graph. Your own variables and functions are available. Scripts stop after 5 seconds.">با <code>print(...)</code> چاپ کنید. با <code>plot('sin(x)','x^2')</code> یا <code>plot(x =&gt; x*x)</code> نمودار بکشید. متغیرها و تابع‌های خودتان هم در دسترس‌اند. اجرا بعد از ۵ ثانیه متوقف می‌شود.</div>
+</div></div>
+
+<div id="p5" class="panel hide"><div class="card">
+  <label data-en="Language">زبان</label><select id="o-lang"><option value="fa">فارسی</option><option value="en">English</option></select>
+  <label data-en="Theme color">رنگ تم</label><div class="bar" id="o-color"></div>
+  <label class="chk"><input type="checkbox" id="o-bg"> <span data-en="Background picture">عکس پس‌زمینه</span></label>
+  <label data-en="Picture strength">پررنگی عکس</label><input type="range" id="o-bgop" min="5" max="80">
+  <label data-en="Font size">اندازه‌ی نوشته</label><input type="range" id="o-font" min="85" max="125" step="5">
+  <label data-en="Default angle">زاویه‌ی پیش‌فرض</label><select id="o-angle"><option>DEG</option><option>RAD</option><option>GRAD</option></select>
+  <label data-en="Decimal places">تعداد رقم اعشار</label><select id="o-dec"></select>
+  <label class="chk"><input type="checkbox" id="o-vib"> <span data-en="Vibration (mobile only)">لرزش (فقط موبایل)</span></label>
+  <label class="chk"><input type="checkbox" id="o-snd"> <span data-en="Key sounds">صدای دکمه‌ها</span></label>
+  <h3 data-en="Voice guide">راهنمای صوتی</h3>
+  <label data-en="Guide language">زبان راهنما</label><select id="o-glang"></select>
+  <label data-en="Narrator">گوینده</label><select id="o-ggen"></select>
+    <label data-en="Speaking speed">سرعت صحبت</label><input type="range" id="o-grate" min="70" max="180">
+  <label data-en="Built-in voice files">فایل‌های صوتی داخلی</label>
+  <div class="bar"><span class="chip" id="gnet">صدای داخلی</span><button class="chip" id="gchk" data-en="Check voice files">بررسی فایل‌های صدا</button><button class="chip" id="gtest" data-en="Test voice">آزمایش صدا</button></div>
+  <h3 data-en="Music">موزیک</h3>
+  <label class="chk"><input type="checkbox" id="o-mus"> <span data-en="Play music">پخش موزیک</span></label>
+  <label data-en="Track">آهنگ</label><select id="o-track"></select>
+  <label data-en="Volume">بلندی صدا</label><input type="range" id="o-vol" min="0" max="100">
+  <div class="bar"><button class="chip" id="addm" data-en="Add my music file">افزودن موزیک خودم</button><button class="chip" id="delm" data-en="Delete this file">حذف این فایل</button><input type="file" id="mfile" class="hide" accept="audio/*" multiple></div>
+  <div class="help" data-en="Shortcuts: Enter calculates, Esc clears, Ctrl+1…5 switches tabs, Ctrl+Enter runs code.">میان‌برها: <code>Enter</code> محاسبه، <code>Esc</code> پاک کردن، <code>Ctrl+1…5</code> جابه‌جایی بین بخش‌ها، <code>Ctrl+Enter</code> اجرای کد.</div>
+</div></div>
+</div>
+<div id="subtitle"></div>
+<div id="toast"></div>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/code.js"></script>
+<script src="js/music.js"></script>
+<script src="js/offline-voices.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>

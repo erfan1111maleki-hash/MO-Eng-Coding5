@@ -1,0 +1,54 @@
+{
+  "name": "mo-eng-coding",
+  "productName": "MO Eng Coding",
+  "version": "2.6.7",
+  "description": "MO Eng Coding - offline calculator with prepared voice reference profiles",
+  "main": "main.js",
+  "author": "MO",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mo.engcoding",
+    "productName": "MO Eng Coding",
+    "icon": "build/icon.ico",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "MO-Eng-Coding-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "MO-Eng-Coding-Portable-${version}.${ext}"
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "fa"
+    ]
+  }
+}

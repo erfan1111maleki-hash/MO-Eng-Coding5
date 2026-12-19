@@ -1,0 +1,26 @@
+{
+  "status": "reference_audio_prepared_model_not_bundled",
+  "profiles": {
+    "erfan": {
+      "display_name": "عرفان",
+      "reference_wav": "voice_profiles/erfan-reference.wav",
+      "source": "user-provided recording"
+    },
+    "maryam": {
+      "display_name": "مریم",
+      "reference_wav": "voice_profiles/maryam-reference.wav",
+      "source": "user-provided recording"
+    },
+    "mohammadreza": {
+      "display_name": "محمدرضا",
+      "reference_wav": "voice_profiles/mohammadreza-reference.wav",
+      "source": "user-provided recording"
+    }
+  },
+  "notes": [
+    "Reference WAV files are prepared mono 24 kHz samples for voice-cloning TTS.",
+    "Reference recordings alone do not synthesize speech; model weights and runtime are downloaded by the test script.",
+    "Voice cloning aims to preserve speaker identity but cannot guarantee an exact/identical match.",
+    "The current app guide still uses its bundled clips unless generated narration is integrated."
+  ]
+}
