@@ -14,10 +14,17 @@ jobs:
 
       - name: Join parts and extract
         run: |
-          cat MO-Eng-Coding4-bundle.part01 MO-Eng-Coding4-bundle.part02 > bundle.zip
-          unzip -tq bundle.zip
-          unzip -o bundle.zip -x ".github/*"
-          rm -f bundle.zip MO-Eng-Coding4-bundle.part01 MO-Eng-Coding4-bundle.part02
+          first=""; second=""
+          while IFS= read -r -d '' f; do
+            if [ "$(head -c 2 "$f")" = "PK" ]; then first="$f"; else second="$f"; fi
+          done < <(find . -maxdepth 1 -type f -size +1M -print0)
+          echo "first part:  $first"
+          echo "second part: $second"
+          [ -n "$first" ] && [ -n "$second" ] || { echo "Could not find both part files"; exit 1; }
+          cat "$first" "$second" > /tmp/bundle.zip
+          unzip -tq /tmp/bundle.zip
+          unzip -o /tmp/bundle.zip -x ".github/*"
+          rm -f "$first" "$second"
 
       - name: Commit extracted files
         run: |
