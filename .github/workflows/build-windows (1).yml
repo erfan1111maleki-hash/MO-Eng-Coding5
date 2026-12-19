@@ -1,0 +1,87 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Locate project root (supports nested ZIP folders)
+        shell: pwsh
+        run: |
+          $project = Get-ChildItem -Path . -Filter package.json -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' } |
+            Where-Object {
+              try {
+                $p = Get-Content $_.FullName -Raw | ConvertFrom-Json
+                $p.scripts.dist -and $p.main
+              } catch { $false }
+            } | Select-Object -First 1
+
+          if (-not $project) {
+            $zip = Get-ChildItem -Path . -Filter *.zip -File -Recurse | Select-Object -First 1
+            if ($zip) {
+              Write-Host "Extracting $($zip.FullName)"
+              Expand-Archive -LiteralPath $zip.FullName -DestinationPath . -Force
+              $project = Get-ChildItem -Path . -Filter package.json -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' } |
+                Where-Object {
+                  try {
+                    $p = Get-Content $_.FullName -Raw | ConvertFrom-Json
+                    $p.scripts.dist -and $p.main
+                  } catch { $false }
+                } | Select-Object -First 1
+            }
+          }
+
+          if (-not $project) { throw 'Could not find package.json containing the dist script. Check that the project ZIP/files were committed.' }
+          $projectDir = Split-Path $project.FullName -Parent
+          $relative = Resolve-Path -Relative $projectDir
+          if ($relative -eq '.') { $relative = '.' }
+          "PROJECT_DIR=$relative" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Project root: $projectDir"
+          Write-Host "Using package.json: $($project.FullName)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install
+
+      - name: Build Windows installer and portable exe
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MO-Eng-Coding-Windows
+          path: '**/dist/*.exe'
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $files = (Get-ChildItem dist/*.exe).FullName
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $files --clobber }
+          else { gh release create $tag $files --target $env:GITHUB_SHA --title $tag --generate-notes }
